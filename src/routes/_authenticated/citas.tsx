@@ -177,7 +177,7 @@ function Citas() {
             hayFiltros ? "Ninguna cita coincide con los filtros." : "Aún no hay citas registradas."
           }
           onVer={setDetalle}
-          onEditar={esAdmin ? (c) => setFormulario({ cita: c }) : undefined}
+          onEditar={(c) => setFormulario({ cita: c })}
         />
       </Tarjeta>
 

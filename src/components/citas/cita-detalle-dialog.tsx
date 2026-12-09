@@ -19,8 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCambiarEstado } from "@/hooks/use-citas";
-import { useSesion } from "@/hooks/use-sesion";
-import { ESTADOS, type Estado } from "@/lib/citas-reglas";
+import { estadoActual, ESTADOS, type Estado } from "@/lib/citas-reglas";
 import { fechaLarga, horaCorta, type CitaDetallada } from "@/lib/datos";
 
 export function CitaDetalleDialog({
@@ -65,9 +64,8 @@ function Contenido({
   onCerrar: () => void;
   onEditar: ((cita: CitaDetallada) => void) | undefined;
 }) {
-  const sesion = useSesion();
   const cambiarEstado = useCambiarEstado();
-  const [estado, setEstado] = useState(cita.estado);
+  const [estado, setEstado] = useState(estadoActual(cita.estado));
 
   return (
     <>
@@ -118,9 +116,9 @@ function Contenido({
           </SelectContent>
         </Select>
         <div className="flex gap-2">
-          {sesion.rol === "administrador" && onEditar ? (
+          {onEditar ? (
             <Button variant="outline" onClick={() => onEditar({ ...cita, estado })}>
-              <Pencil /> Editar
+              <Pencil /> Editar cita
             </Button>
           ) : null}
           <Button onClick={onCerrar}>Cerrar</Button>

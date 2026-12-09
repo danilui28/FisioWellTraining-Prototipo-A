@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hayConflicto, validarCita, type CitaHorario } from "@/lib/citas-reglas";
+import { estadoActual, hayConflicto, validarCita, type CitaHorario } from "@/lib/citas-reglas";
 
 const base = {
   paciente_id: "p1",
@@ -19,7 +19,13 @@ const existente: CitaHorario = {
 
 describe("validación de citas", () => {
   it("acepta una cita completa", () => {
-    expect(validarCita(base)).toBeNull();
+    expect(validarCita(base, "2026-12-10")).toBeNull();
+  });
+  it("no permite agendar una cita antes de hoy", () => {
+    expect(validarCita({ ...base, fecha: "2026-12-09" }, "2026-12-10")).toContain("hoy");
+  });
+  it("permite agendar una cita para hoy", () => {
+    expect(validarCita({ ...base, fecha: "2026-12-10" }, "2026-12-10")).toBeNull();
   });
   it("no permite registrar una cita sin paciente", () => {
     expect(validarCita({ ...base, paciente_id: "" })).not.toBeNull();
@@ -33,6 +39,14 @@ describe("validación de citas", () => {
   });
   it("no permite registrar una cita sin personal asignado", () => {
     expect(validarCita({ ...base, personal_id: "" })).not.toBeNull();
+  });
+});
+
+describe("estado de cita", () => {
+  it("normaliza estados anteriores a las opciones vigentes", () => {
+    expect(estadoActual("pendiente")).toBe("agendado");
+    expect(estadoActual("cancelada")).toBe("cancelado");
+    expect(estadoActual("atendida")).toBe("modificado");
   });
 });
 

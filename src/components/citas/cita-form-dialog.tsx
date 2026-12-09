@@ -35,6 +35,7 @@ import { useSesion } from "@/hooks/use-sesion";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ESTADOS,
+  estadoActual,
   hayConflicto,
   PRODUCTOS_CITA,
   productoCita,
@@ -101,7 +102,7 @@ function Formulario({
     paciente_id: cita?.paciente_id ?? "",
     fecha: cita?.fecha ?? fechaInicial ?? "",
     hora: cita ? horaCorta(cita.hora) : "",
-    estado: cita?.estado ?? "agendado",
+    estado: estadoActual(cita?.estado),
     servicio_id: cita?.servicio_id ?? "",
     observaciones: cita?.observaciones ?? "",
     personal_id: cita?.personal_id ?? (esAdmin ? "" : sesion.id),
@@ -141,14 +142,21 @@ function Formulario({
         servicio_id: f.servicio_id,
         observaciones: f.observaciones.trim(),
         personal_id: f.personal_id,
+        estado: f.estado,
       };
-      const { error: e2 } = cita
-        ? await supabase
-            .from("citas")
-            .update({ ...datos, estado: f.estado })
-            .eq("id", cita.id)
-        : await supabase.from("citas").insert(datos);
-      if (e2) throw e2;
+      if (cita) {
+        const { data, error: e2 } = await supabase
+          .from("citas")
+          .update(datos)
+          .eq("id", cita.id)
+          .select("id")
+          .maybeSingle();
+        if (e2) throw e2;
+        if (!data) throw { code: "NO_AUTORIZADA" };
+      } else {
+        const { error: e2 } = await supabase.from("citas").insert(datos);
+        if (e2) throw e2;
+      }
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["citas"] });
@@ -159,7 +167,11 @@ function Formulario({
       const msg =
         codigoError(e) === "23505"
           ? "Ese trabajador ya tiene una cita en esa fecha y hora."
-          : mensajeError(e, "No se pudo guardar la cita.");
+          : codigoError(e) === "23514"
+            ? "La base de datos aún no acepta Agendado, Cancelado y Modificado; hay que actualizar su regla de estados en Lovable."
+            : codigoError(e) === "NO_AUTORIZADA"
+              ? "No se pudo actualizar la cita. Tu cuenta no tiene permiso para editarla."
+              : mensajeError(e, "No se pudo guardar la cita.");
       setError(msg);
       toast.error(msg);
     },
@@ -167,7 +179,7 @@ function Formulario({
 
   function enviar(ev: FormEvent) {
     ev.preventDefault();
-    const invalido = validarCita(f);
+    const invalido = validarCita(f, cita?.fecha === f.fecha ? f.fecha : undefined);
     setError(invalido);
     if (!invalido) guardar.mutate();
   }
@@ -229,6 +241,7 @@ function Formulario({
           <Input
             id="c-fecha"
             type="date"
+            min={hoyISO()}
             value={f.fecha}
             onChange={(e) => cambiar("fecha", e.target.value)}
           />

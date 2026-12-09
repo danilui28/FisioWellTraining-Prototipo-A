@@ -18,7 +18,17 @@ export function productoCita(nombre: string): (typeof PRODUCTOS_CITA)[number] | 
 }
 
 export function etiquetaEstado(estado: string): string {
+  if (estado === "pendiente") return "Agendado";
+  if (estado === "cancelada") return "Cancelado";
+  if (estado === "atendida") return "Modificado";
   return ESTADOS.find((e) => e.valor === estado)?.etiqueta ?? estado;
+}
+
+export function estadoActual(estado: string | null | undefined): Estado {
+  if (estado === "pendiente") return "agendado";
+  if (estado === "cancelada") return "cancelado";
+  if (estado === "atendida") return "modificado";
+  return ESTADOS.some((e) => e.valor === estado) ? (estado as Estado) : "agendado";
 }
 
 export type CamposCita = {
@@ -30,9 +40,17 @@ export type CamposCita = {
 };
 
 /** Devuelve el primer motivo por el que la cita no se puede guardar, o null si es válida. */
-export function validarCita(c: CamposCita): string | null {
+function hoyLocalISO(): string {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+export function validarCita(c: CamposCita, fechaMinima = hoyLocalISO()): string | null {
   if (!c.paciente_id) return "Selecciona un paciente.";
   if (!c.fecha) return "Selecciona la fecha de la cita.";
+  if (c.fecha < fechaMinima) return "La fecha de la cita debe ser hoy o una fecha futura.";
   if (!c.hora) return "Selecciona la hora de la cita.";
   if (!c.servicio_id) return "Selecciona un servicio.";
   if (!c.personal_id) return "Asigna la cita a un trabajador.";

@@ -3,8 +3,11 @@ import { cn } from "@/lib/utils";
 
 const estilos: Record<string, string> = {
   agendado: "bg-pendiente-soft text-pendiente-ink ring-pendiente/50",
+  pendiente: "bg-pendiente-soft text-pendiente-ink ring-pendiente/50",
   modificado: "bg-atendida-soft text-atendida-ink ring-atendida/40",
+  atendida: "bg-atendida-soft text-atendida-ink ring-atendida/40",
   cancelado: "bg-cancelada-soft text-cancelada-ink ring-cancelada/30",
+  cancelada: "bg-cancelada-soft text-cancelada-ink ring-cancelada/30",
 };
 
 export function EstadoBadge({ estado, className }: { estado: string; className?: string }) {
