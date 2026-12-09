@@ -28,7 +28,12 @@ const cuentaSchema = z.object({
 
 type Contexto = {
   userId: string;
-  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "administrador" }) => PromiseLike<{ data: boolean | null }> };
+  supabase: {
+    rpc: (
+      fn: "has_role",
+      args: { _user_id: string; _role: "administrador" },
+    ) => PromiseLike<{ data: boolean | null }>;
+  };
 };
 
 async function exigirAdministrador(context: Contexto) {
@@ -41,7 +46,7 @@ async function exigirAdministrador(context: Contexto) {
 
 /** Público a propósito: solo funciona mientras no exista ningún administrador. */
 export const crearAdministradorInicial = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => cuentaSchema.parse(d))
+  .validator((d: unknown) => cuentaSchema.parse(d))
   .handler(async ({ data }) => {
     if (await hayAdministrador()) {
       return { ok: false as const, error: "Ya existe un administrador. Inicia sesión." };
@@ -51,12 +56,14 @@ export const crearAdministradorInicial = createServerFn({ method: "POST" })
 
 /** Público a propósito: valida usuario y contraseña y devuelve la sesión. */
 export const iniciarSesionConUsuario = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ usuario: texto(60), password: z.string().min(1).max(72) }).parse(d))
+  .validator((d: unknown) =>
+    z.object({ usuario: texto(60), password: z.string().min(1).max(72) }).parse(d),
+  )
   .handler(async ({ data }) => iniciarConUsuario(data.usuario, data.password));
 
 export const crearTrabajador = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => cuentaSchema.parse(d))
+  .validator((d: unknown) => cuentaSchema.parse(d))
   .handler(async ({ data, context }) => {
     await exigirAdministrador(context);
     return crearCuenta(data, "personal");
@@ -64,7 +71,7 @@ export const crearTrabajador = createServerFn({ method: "POST" })
 
 export const actualizarTrabajador = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     cuentaSchema.extend({ id: z.string().uuid(), password: password.optional() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -75,7 +82,7 @@ export const actualizarTrabajador = createServerFn({ method: "POST" })
 
 export const cambiarEstadoTrabajador = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), activo: z.boolean() }).parse(d))
+  .validator((d: unknown) => z.object({ id: z.string().uuid(), activo: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await exigirAdministrador(context);
     if (data.id === context.userId) {

@@ -10,7 +10,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useCambiarEstado } from "@/hooks/use-citas";
 import { ESTADOS } from "@/lib/citas-reglas";
 import { fechaLarga, horaCorta, type CitaDetallada } from "@/lib/datos";
@@ -71,11 +78,21 @@ export function TablaCitas({
               {onVer ? (
                 <TableCell>
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" aria-label="Ver cita" onClick={() => onVer(c)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Ver cita"
+                      onClick={() => onVer(c)}
+                    >
                       <Eye />
                     </Button>
                     {onEditar ? (
-                      <Button variant="ghost" size="icon" aria-label="Editar cita" onClick={() => onEditar(c)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Editar cita"
+                        onClick={() => onEditar(c)}
+                      >
                         <Pencil />
                       </Button>
                     ) : null}

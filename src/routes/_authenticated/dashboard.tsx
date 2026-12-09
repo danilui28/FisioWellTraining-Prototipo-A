@@ -2,7 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { endOfMonth, format, startOfMonth } from "date-fns";
 import { es } from "date-fns/locale";
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, UserCog, Users } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CalendarX,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 
 import { CitaDetalleDialog } from "@/components/citas/cita-detalle-dialog";
@@ -39,7 +46,8 @@ function ListaCitas({
   onVer: (c: CitaDetallada) => void;
 }) {
   if (!citas) return <Skeleton className="m-5 h-24" />;
-  if (citas.length === 0) return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{vacio}</p>;
+  if (citas.length === 0)
+    return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{vacio}</p>;
   return (
     <ul className="divide-y">
       {citas.map((c) => (
@@ -51,7 +59,9 @@ function ListaCitas({
           >
             <div className="w-24 shrink-0">
               <p className="text-sm font-bold tabular-nums">{horaCorta(c.hora)}</p>
-              <p className="truncate text-xs capitalize text-muted-foreground">{fechaLarga(c.fecha)}</p>
+              <p className="truncate text-xs capitalize text-muted-foreground">
+                {fechaLarga(c.fecha)}
+              </p>
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
@@ -77,18 +87,21 @@ function Dashboard() {
   const [dia, setDia] = useState<Date>(() => new Date());
   const [detalle, setDetalle] = useState<CitaDetallada | null>(null);
 
-  const citasHoy = useQuery({ queryKey: ["citas", "total", { fecha: hoy }], queryFn: () => contarCitas({ fecha: hoy }) });
-  const pendientes = useQuery({
-    queryKey: ["citas", "total", { estado: "pendiente" }],
-    queryFn: () => contarCitas({ estado: "pendiente" }),
+  const citasHoy = useQuery({
+    queryKey: ["citas", "total", { fecha: hoy }],
+    queryFn: () => contarCitas({ fecha: hoy }),
   });
-  const atendidas = useQuery({
-    queryKey: ["citas", "total", { estado: "atendida" }],
-    queryFn: () => contarCitas({ estado: "atendida" }),
+  const agendadas = useQuery({
+    queryKey: ["citas", "total", { estado: "agendado" }],
+    queryFn: () => contarCitas({ estado: "agendado" }),
+  });
+  const modificadas = useQuery({
+    queryKey: ["citas", "total", { estado: "modificado" }],
+    queryFn: () => contarCitas({ estado: "modificado" }),
   });
   const canceladas = useQuery({
-    queryKey: ["citas", "total", { estado: "cancelada" }],
-    queryFn: () => contarCitas({ estado: "cancelada" }),
+    queryKey: ["citas", "total", { estado: "cancelado" }],
+    queryFn: () => contarCitas({ estado: "cancelado" }),
   });
   const pacientes = useQuery({ ...totalPacientesQuery, enabled: esAdmin });
   const personal = useQuery({
@@ -104,7 +117,9 @@ function Dashboard() {
     },
   });
 
-  const proximas = useQuery(citasQuery({ desde: hoy, estado: "pendiente", ascendente: true, limite: 20 }));
+  const proximas = useQuery(
+    citasQuery({ desde: hoy, estado: "agendado", ascendente: true, limite: 20 }),
+  );
   const ahora = format(new Date(), "HH:mm");
   const listaProximas = proximas.data
     ?.filter((c) => c.fecha > hoy || horaCorta(c.hora) >= ahora)
@@ -119,7 +134,9 @@ function Dashboard() {
   );
   const diaISO = format(dia, "yyyy-MM-dd");
   const delDia = delMes.data?.filter((c) => c.fecha === diaISO);
-  const diasConCita = [...new Set((delMes.data ?? []).map((c) => c.fecha))].map((f) => new Date(`${f}T00:00:00`));
+  const diasConCita = [...new Set((delMes.data ?? []).map((c) => c.fecha))].map(
+    (f) => new Date(`${f}T00:00:00`),
+  );
 
   return (
     <>
@@ -135,16 +152,35 @@ function Dashboard() {
       </EncabezadoPagina>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {esAdmin ? <TarjetaEstadistica titulo="Pacientes registrados" valor={pacientes.data} icono={Users} /> : null}
+        {esAdmin ? (
+          <TarjetaEstadistica titulo="Pacientes registrados" valor={pacientes.data} icono={Users} />
+        ) : null}
         <TarjetaEstadistica
           titulo={esAdmin ? "Citas del día" : "Mis citas de hoy"}
           valor={citasHoy.data}
           icono={CalendarDays}
         />
-        <TarjetaEstadistica titulo="Citas pendientes" valor={pendientes.data} icono={CalendarClock} tono="pendiente" />
-        <TarjetaEstadistica titulo="Citas atendidas" valor={atendidas.data} icono={CalendarCheck} tono="atendida" />
-        <TarjetaEstadistica titulo="Citas canceladas" valor={canceladas.data} icono={CalendarX} tono="cancelada" />
-        {esAdmin ? <TarjetaEstadistica titulo="Personal registrado" valor={personal.data} icono={UserCog} /> : null}
+        <TarjetaEstadistica
+          titulo="Citas agendadas"
+          valor={agendadas.data}
+          icono={CalendarClock}
+          tono="pendiente"
+        />
+        <TarjetaEstadistica
+          titulo="Citas modificadas"
+          valor={modificadas.data}
+          icono={CalendarCheck}
+          tono="atendida"
+        />
+        <TarjetaEstadistica
+          titulo="Citas canceladas"
+          valor={canceladas.data}
+          icono={CalendarX}
+          tono="cancelada"
+        />
+        {esAdmin ? (
+          <TarjetaEstadistica titulo="Personal registrado" valor={personal.data} icono={UserCog} />
+        ) : null}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -155,7 +191,11 @@ function Dashboard() {
               Ver calendario
             </Link>
           </div>
-          <ListaCitas citas={listaProximas} vacio="No hay citas pendientes próximas." onVer={setDetalle} />
+          <ListaCitas
+            citas={listaProximas}
+            vacio="No hay citas agendadas próximas."
+            onVer={setDetalle}
+          />
         </Tarjeta>
 
         <Tarjeta className="lg:w-[22rem]">
@@ -172,7 +212,9 @@ function Dashboard() {
               month={mes}
               onMonthChange={setMes}
               modifiers={{ conCita: diasConCita }}
-              modifiersClassNames={{ conCita: "font-extrabold text-primary underline underline-offset-4" }}
+              modifiersClassNames={{
+                conCita: "font-extrabold text-primary underline underline-offset-4",
+              }}
             />
           </div>
           <div className="border-t">

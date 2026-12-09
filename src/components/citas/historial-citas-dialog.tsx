@@ -1,7 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { TablaCitas } from "@/components/citas/tabla-citas";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { citasQuery, type FiltroCitas } from "@/lib/datos";
 
 export function HistorialCitasDialog({
@@ -26,7 +32,11 @@ export function HistorialCitasDialog({
           <DialogDescription>{descripcion}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-auto rounded-lg border">
-          <TablaCitas citas={citas.data} cargando={citas.isPending} vacio="Aún no hay citas registradas." />
+          <TablaCitas
+            citas={citas.data}
+            cargando={citas.isPending}
+            vacio="Aún no hay citas registradas."
+          />
         </div>
       </DialogContent>
     </Dialog>

@@ -12,7 +12,8 @@ export type DatosCuenta = {
 
 function traducir(mensaje: string, porDefecto: string): string {
   const m = mensaje.toLowerCase();
-  if (m.includes("already") && m.includes("registered")) return "Ya existe una cuenta con ese correo.";
+  if (m.includes("already") && m.includes("registered"))
+    return "Ya existe una cuenta con ese correo.";
   if (m.includes("weak") || m.includes("pwned") || m.includes("password"))
     return "La contraseña es demasiado débil o fácil de adivinar. Usa una más segura.";
   if (m.includes("email")) return "El correo electrónico no es válido.";
@@ -28,7 +29,11 @@ export async function hayAdministrador(): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
-async function identificadorOcupado(usuario: string, correo: string, exceptoId?: string): Promise<string | null> {
+async function identificadorOcupado(
+  usuario: string,
+  correo: string,
+  exceptoId?: string,
+): Promise<string | null> {
   const { data, error } = await supabaseAdmin
     .from("perfiles")
     .select("id, usuario, correo")
@@ -36,10 +41,15 @@ async function identificadorOcupado(usuario: string, correo: string, exceptoId?:
   if (error) return "No se pudo validar la cuenta.";
   const otro = (data ?? []).find((p) => p.id !== exceptoId);
   if (!otro) return null;
-  return otro.usuario === usuario ? "Ese nombre de usuario ya está en uso." : "Ya existe una cuenta con ese correo.";
+  return otro.usuario === usuario
+    ? "Ese nombre de usuario ya está en uso."
+    : "Ya existe una cuenta con ese correo.";
 }
 
-export async function crearCuenta(d: DatosCuenta, rol: "administrador" | "personal"): Promise<Resultado> {
+export async function crearCuenta(
+  d: DatosCuenta,
+  rol: "administrador" | "personal",
+): Promise<Resultado> {
   const usuario = d.usuario.toLowerCase();
   const correo = d.correo.toLowerCase();
   const ocupado = await identificadorOcupado(usuario, correo);
@@ -58,7 +68,9 @@ export async function crearCuenta(d: DatosCuenta, rol: "administrador" | "person
   const perfil = await supabaseAdmin
     .from("perfiles")
     .insert({ id, nombre: d.nombre, apellido: d.apellido, correo, usuario });
-  const rolRes = perfil.error ? null : await supabaseAdmin.from("user_roles").insert({ user_id: id, role: rol });
+  const rolRes = perfil.error
+    ? null
+    : await supabaseAdmin.from("user_roles").insert({ user_id: id, role: rol });
   if (perfil.error || rolRes?.error) {
     await supabaseAdmin.auth.admin.deleteUser(id);
     return { ok: false, error: "No se pudo crear la cuenta." };
@@ -80,7 +92,8 @@ export async function actualizarCuenta(
     email_confirm: true,
     ...(d.password ? { password: d.password } : {}),
   });
-  if (error) return { ok: false, error: traducir(error.message, "No se pudo actualizar la cuenta.") };
+  if (error)
+    return { ok: false, error: traducir(error.message, "No se pudo actualizar la cuenta.") };
 
   const perfil = await supabaseAdmin
     .from("perfiles")
@@ -105,11 +118,13 @@ export async function cambiarEstadoCuenta(id: string, activo: boolean): Promise<
 }
 
 export type ResultadoSesion =
-  | { ok: true; access_token: string; refresh_token: string }
-  | { ok: false; error: string };
+  { ok: true; access_token: string; refresh_token: string } | { ok: false; error: string };
 
 /** Inicia sesión con nombre de usuario sin revelar el correo asociado. */
-export async function iniciarConUsuario(usuario: string, password: string): Promise<ResultadoSesion> {
+export async function iniciarConUsuario(
+  usuario: string,
+  password: string,
+): Promise<ResultadoSesion> {
   const incorrecto = { ok: false as const, error: "Usuario o contraseña incorrectos." };
   const { data: perfil } = await supabaseAdmin
     .from("perfiles")

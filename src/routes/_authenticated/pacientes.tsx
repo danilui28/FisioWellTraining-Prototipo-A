@@ -17,7 +17,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSesion } from "@/hooks/use-sesion";
 import { supabase } from "@/integrations/supabase/client";
 import { cabecera } from "@/lib/cabecera";
@@ -41,12 +48,18 @@ function Pacientes() {
 
   const termino = busqueda.trim().toLowerCase();
   const filtrados = pacientes.data?.filter(
-    (p) => !termino || p.cedula.includes(termino) || `${p.nombre} ${p.apellido}`.toLowerCase().includes(termino),
+    (p) =>
+      !termino ||
+      p.cedula.includes(termino) ||
+      `${p.nombre} ${p.apellido}`.toLowerCase().includes(termino),
   );
 
   return (
     <>
-      <EncabezadoPagina titulo="Pacientes" descripcion="Registra y consulta los pacientes del establecimiento.">
+      <EncabezadoPagina
+        titulo="Pacientes"
+        descripcion="Registra y consulta los pacientes del establecimiento."
+      >
         <Button onClick={() => setFormulario({ modo: "crear" })}>
           <UserPlus /> Registrar paciente
         </Button>
@@ -80,7 +93,11 @@ function Pacientes() {
             ) : !filtrados || filtrados.length === 0 ? (
               <FilaVacia
                 columnas={4}
-                texto={termino ? "Ningún paciente coincide con la búsqueda." : "Aún no hay pacientes registrados."}
+                texto={
+                  termino
+                    ? "Ningún paciente coincide con la búsqueda."
+                    : "Aún no hay pacientes registrados."
+                }
               />
             ) : (
               filtrados.map((p) => (
@@ -90,7 +107,12 @@ function Pacientes() {
                   <TableCell>{p.apellido}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" aria-label="Ver paciente" onClick={() => setVer(p)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Ver paciente"
+                        onClick={() => setVer(p)}
+                      >
                         <Eye />
                       </Button>
                       {esAdmin ? (
@@ -123,7 +145,9 @@ function Pacientes() {
       <Dialog open={formulario !== null} onOpenChange={(o) => !o && setFormulario(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{formulario?.modo === "editar" ? "Editar paciente" : "Registrar paciente"}</DialogTitle>
+            <DialogTitle>
+              {formulario?.modo === "editar" ? "Editar paciente" : "Registrar paciente"}
+            </DialogTitle>
             <DialogDescription>Todos los campos son obligatorios.</DialogDescription>
           </DialogHeader>
           {formulario ? (
@@ -176,7 +200,9 @@ function Pacientes() {
         onCerrar={() => setHistorial(null)}
         titulo={historial ? `Historial de ${historial.nombre} ${historial.apellido}` : "Historial"}
         descripcion={
-          esAdmin ? "Todas las citas registradas del paciente." : "Citas del paciente asignadas a ti."
+          esAdmin
+            ? "Todas las citas registradas del paciente."
+            : "Citas del paciente asignadas a ti."
         }
         filtro={{ paciente_id: historial?.id ?? "" }}
       />
@@ -184,7 +210,13 @@ function Pacientes() {
   );
 }
 
-function FormularioPaciente({ paciente, onCerrar }: { paciente: Paciente | null; onCerrar: () => void }) {
+function FormularioPaciente({
+  paciente,
+  onCerrar,
+}: {
+  paciente: Paciente | null;
+  onCerrar: () => void;
+}) {
   const queryClient = useQueryClient();
   const [f, setF] = useState({
     cedula: paciente?.cedula ?? "",
@@ -195,7 +227,11 @@ function FormularioPaciente({ paciente, onCerrar }: { paciente: Paciente | null;
 
   const guardar = useMutation({
     mutationFn: async () => {
-      const datos = { cedula: f.cedula.trim(), nombre: f.nombre.trim(), apellido: f.apellido.trim() };
+      const datos = {
+        cedula: f.cedula.trim(),
+        nombre: f.nombre.trim(),
+        apellido: f.apellido.trim(),
+      };
       const { error: e } = paciente
         ? await supabase.from("pacientes").update(datos).eq("id", paciente.id)
         : await supabase.from("pacientes").insert(datos);
@@ -262,7 +298,10 @@ function FormularioPaciente({ paciente, onCerrar }: { paciente: Paciente | null;
         />
       </div>
       {error ? (
-        <p role="alert" className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink">
+        <p
+          role="alert"
+          className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink"
+        >
           {error}
         </p>
       ) : null}

@@ -46,7 +46,9 @@ export function TarjetaEstadistica({
   };
   return (
     <Tarjeta className="flex items-center gap-4 p-5">
-      <div className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${tonos[tono]}`}>
+      <div
+        className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${tonos[tono]}`}
+      >
         <Icono className="size-5" />
       </div>
       <div className="min-w-0">

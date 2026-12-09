@@ -2,9 +2,9 @@ import { etiquetaEstado } from "@/lib/citas-reglas";
 import { cn } from "@/lib/utils";
 
 const estilos: Record<string, string> = {
-  pendiente: "bg-pendiente-soft text-pendiente-ink ring-pendiente/50",
-  atendida: "bg-atendida-soft text-atendida-ink ring-atendida/40",
-  cancelada: "bg-cancelada-soft text-cancelada-ink ring-cancelada/30",
+  agendado: "bg-pendiente-soft text-pendiente-ink ring-pendiente/50",
+  modificado: "bg-atendida-soft text-atendida-ink ring-atendida/40",
+  cancelado: "bg-cancelada-soft text-cancelada-ink ring-cancelada/30",
 };
 
 export function EstadoBadge({ estado, className }: { estado: string; className?: string }) {
@@ -26,7 +26,9 @@ export function ActivoBadge({ activo }: { activo: boolean }) {
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset",
-        activo ? "bg-atendida-soft text-atendida-ink ring-atendida/40" : "bg-muted text-muted-foreground ring-border",
+        activo
+          ? "bg-atendida-soft text-atendida-ink ring-atendida/40"
+          : "bg-muted text-muted-foreground ring-border",
       )}
     >
       {activo ? "Activo" : "Inactivo"}

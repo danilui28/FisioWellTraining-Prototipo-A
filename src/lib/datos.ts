@@ -88,7 +88,9 @@ export type Paciente = Awaited<ReturnType<typeof pacientesQuery.queryFn>>[number
 export const totalPacientesQuery = {
   queryKey: ["pacientes", "total"] as const,
   queryFn: async () => {
-    const { count, error } = await supabase.from("pacientes").select("id", { count: "exact", head: true });
+    const { count, error } = await supabase
+      .from("pacientes")
+      .select("id", { count: "exact", head: true });
     if (error) throw error;
     return count ?? 0;
   },

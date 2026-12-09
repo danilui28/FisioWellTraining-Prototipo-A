@@ -9,13 +9,25 @@ import { TablaCitas } from "@/components/citas/tabla-citas";
 import { EncabezadoPagina, Tarjeta } from "@/components/pagina";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useSesion } from "@/hooks/use-sesion";
 import { cabecera } from "@/lib/cabecera";
 import { ESTADOS } from "@/lib/citas-reglas";
 import { citasQuery, perfilesQuery, serviciosQuery, type CitaDetallada } from "@/lib/datos";
 
-type Filtros = { q?: string; fecha?: string; estado?: string; servicio?: string; personal?: string };
+type Filtros = {
+  q?: string;
+  fecha?: string;
+  estado?: string;
+  servicio?: string;
+  personal?: string;
+};
 const CLAVES = ["q", "fecha", "estado", "servicio", "personal"] as const;
 const TODOS = "todos";
 
@@ -78,7 +90,11 @@ function Citas() {
     <>
       <EncabezadoPagina
         titulo="Citas"
-        descripcion={esAdmin ? "Registra, asigna y administra las citas." : "Registra y gestiona tus citas asignadas."}
+        descripcion={
+          esAdmin
+            ? "Registra, asigna y administra las citas."
+            : "Registra y gestiona tus citas asignadas."
+        }
       >
         <Button onClick={() => setFormulario({ cita: null })}>
           <CalendarPlus /> Registrar cita
@@ -146,7 +162,10 @@ function Citas() {
             </Select>
           ) : null}
           {hayFiltros ? (
-            <Button variant="ghost" onClick={() => void navigate({ to: ".", replace: true, search: {} })}>
+            <Button
+              variant="ghost"
+              onClick={() => void navigate({ to: ".", replace: true, search: {} })}
+            >
               <X /> Limpiar
             </Button>
           ) : null}
@@ -154,7 +173,9 @@ function Citas() {
         <TablaCitas
           citas={visibles}
           cargando={citas.isPending}
-          vacio={hayFiltros ? "Ninguna cita coincide con los filtros." : "Aún no hay citas registradas."}
+          vacio={
+            hayFiltros ? "Ninguna cita coincide con los filtros." : "Aún no hay citas registradas."
+          }
           onVer={setDetalle}
           onEditar={esAdmin ? (c) => setFormulario({ cita: c }) : undefined}
         />

@@ -23,11 +23,23 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSesion } from "@/hooks/use-sesion";
 import { supabase } from "@/integrations/supabase/client";
-import { ESTADOS, hayConflicto, validarCita } from "@/lib/citas-reglas";
+import {
+  ESTADOS,
+  hayConflicto,
+  PRODUCTOS_CITA,
+  productoCita,
+  validarCita,
+} from "@/lib/citas-reglas";
 import {
   codigoError,
   horaCorta,
@@ -57,7 +69,12 @@ export function CitaFormDialog({ abierto, onCerrar, cita, fechaInicial }: Props)
           </DialogDescription>
         </DialogHeader>
         {abierto ? (
-          <Formulario key={cita?.id ?? "nueva"} cita={cita ?? null} fechaInicial={fechaInicial} onCerrar={onCerrar} />
+          <Formulario
+            key={cita?.id ?? "nueva"}
+            cita={cita ?? null}
+            fechaInicial={fechaInicial}
+            onCerrar={onCerrar}
+          />
         ) : null}
       </DialogContent>
     </Dialog>
@@ -84,7 +101,7 @@ function Formulario({
     paciente_id: cita?.paciente_id ?? "",
     fecha: cita?.fecha ?? fechaInicial ?? "",
     hora: cita ? horaCorta(cita.hora) : "",
-    estado: cita?.estado ?? "pendiente",
+    estado: cita?.estado ?? "agendado",
     servicio_id: cita?.servicio_id ?? "",
     observaciones: cita?.observaciones ?? "",
     personal_id: cita?.personal_id ?? (esAdmin ? "" : sesion.id),
@@ -93,7 +110,14 @@ function Formulario({
   const [buscador, setBuscador] = useState(false);
   const cambiar = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
 
-  const opcionesServicio = (servicios.data ?? []).filter((s) => s.activo || s.id === cita?.servicio_id);
+  const opcionesServicio = PRODUCTOS_CITA.map((nombre) => {
+    const servicio = (servicios.data ?? []).find((s) => productoCita(s.nombre) === nombre);
+    return {
+      nombre,
+      servicio,
+      disponible: Boolean(servicio && (servicio.activo || servicio.id === cita?.servicio_id)),
+    };
+  });
   const opcionesPersonal = (perfiles.data ?? []).filter((p) =>
     esAdmin ? p.activo || p.id === cita?.personal_id : p.id === sesion.id,
   );
@@ -119,7 +143,10 @@ function Formulario({
         personal_id: f.personal_id,
       };
       const { error: e2 } = cita
-        ? await supabase.from("citas").update({ ...datos, estado: f.estado }).eq("id", cita.id)
+        ? await supabase
+            .from("citas")
+            .update({ ...datos, estado: f.estado })
+            .eq("id", cita.id)
         : await supabase.from("citas").insert(datos);
       if (e2) throw e2;
     },
@@ -199,26 +226,36 @@ function Formulario({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="c-fecha">Fecha</Label>
-          <Input id="c-fecha" type="date" value={f.fecha} onChange={(e) => cambiar("fecha", e.target.value)} />
+          <Input
+            id="c-fecha"
+            type="date"
+            value={f.fecha}
+            onChange={(e) => cambiar("fecha", e.target.value)}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="c-hora">Hora</Label>
-          <Input id="c-hora" type="time" value={f.hora} onChange={(e) => cambiar("hora", e.target.value)} />
+          <Input
+            id="c-hora"
+            type="time"
+            value={f.hora}
+            onChange={(e) => cambiar("hora", e.target.value)}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="c-servicio">Producto (servicio)</Label>
+          <Label htmlFor="c-servicio">Producto</Label>
           <Select value={f.servicio_id} onValueChange={(v) => cambiar("servicio_id", v)}>
             <SelectTrigger id="c-servicio" className="w-full">
-              <SelectValue placeholder="Selecciona un servicio" />
+              <SelectValue placeholder="Selecciona un producto" />
             </SelectTrigger>
             <SelectContent>
-              {opcionesServicio.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.nombre}
-                  {s.activo ? "" : " (inactivo)"}
+              {opcionesServicio.map(({ nombre, servicio, disponible }) => (
+                <SelectItem key={nombre} value={servicio?.id ?? nombre} disabled={!disponible}>
+                  {nombre}
+                  {!disponible ? " (no configurado)" : !servicio?.activo ? " (inactivo)" : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -243,7 +280,11 @@ function Formulario({
 
       <div className="space-y-2">
         <Label htmlFor="c-personal">Personal asignado</Label>
-        <Select value={f.personal_id} onValueChange={(v) => cambiar("personal_id", v)} disabled={!esAdmin}>
+        <Select
+          value={f.personal_id}
+          onValueChange={(v) => cambiar("personal_id", v)}
+          disabled={!esAdmin}
+        >
           <SelectTrigger id="c-personal" className="w-full">
             <SelectValue placeholder="Selecciona un trabajador" />
           </SelectTrigger>
@@ -265,12 +306,15 @@ function Formulario({
           maxLength={1000}
           value={f.observaciones}
           onChange={(e) => cambiar("observaciones", e.target.value)}
-          placeholder="Información adicional sobre la cita"
+          placeholder="Ej.: paciente en recuperación de una operación de rodilla, lesión previa o indicación relevante."
         />
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink">
+        <p
+          role="alert"
+          className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink"
+        >
           {error}
         </p>
       ) : null}

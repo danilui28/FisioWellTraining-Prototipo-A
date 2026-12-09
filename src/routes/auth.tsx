@@ -70,7 +70,8 @@ function PaginaAcceso() {
           </ul>
         </div>
         <p className="text-xs text-primary-foreground/60">
-          Los datos personales se tratan conforme a la Ley Orgánica de Protección de Datos Personales de Ecuador.
+          Los datos personales se tratan conforme a la Ley Orgánica de Protección de Datos
+          Personales de Ecuador.
         </p>
       </aside>
 
@@ -145,7 +146,9 @@ function FormularioIngreso() {
     <form onSubmit={enviar} className="space-y-5" noValidate>
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Iniciar sesión</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Ingresa con tu cuenta del establecimiento.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Ingresa con tu cuenta del establecimiento.
+        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="identificador">Correo electrónico o usuario</Label>
@@ -167,7 +170,10 @@ function FormularioIngreso() {
         />
       </div>
       {error ? (
-        <p role="alert" className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink">
+        <p
+          role="alert"
+          className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink"
+        >
           {error}
         </p>
       ) : null}
@@ -187,7 +193,8 @@ function FormularioAdminInicial() {
   const [error, setError] = useState<string | null>(null);
   const campo = (k: keyof typeof f) => ({
     value: f[k],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, [k]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setF((p) => ({ ...p, [k]: e.target.value })),
   });
 
   const registro = useMutation({
@@ -211,7 +218,13 @@ function FormularioAdminInicial() {
   function enviar(ev: FormEvent) {
     ev.preventDefault();
     setError(null);
-    if (!f.nombre.trim() || !f.apellido.trim() || !f.correo.trim() || !f.usuario.trim() || !f.password) {
+    if (
+      !f.nombre.trim() ||
+      !f.apellido.trim() ||
+      !f.correo.trim() ||
+      !f.usuario.trim() ||
+      !f.password
+    ) {
       setError("Completa todos los campos.");
       return;
     }
@@ -235,7 +248,8 @@ function FormularioAdminInicial() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Crear administrador</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Configuración inicial: esta cuenta tendrá acceso completo. Este formulario solo aparece una vez.
+          Configuración inicial: esta cuenta tendrá acceso completo. Este formulario solo aparece
+          una vez.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -261,7 +275,10 @@ function FormularioAdminInicial() {
         <Input id="a-password" type="password" autoComplete="new-password" {...campo("password")} />
       </div>
       {error ? (
-        <p role="alert" className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink">
+        <p
+          role="alert"
+          className="rounded-lg bg-cancelada-soft px-3 py-2 text-sm font-medium text-cancelada-ink"
+        >
           {error}
         </p>
       ) : null}

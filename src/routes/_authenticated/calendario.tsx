@@ -38,7 +38,9 @@ function Calendario() {
       <EncabezadoPagina
         titulo="Calendario"
         descripcion={
-          sesion.rol === "administrador" ? "Todas las citas del establecimiento." : "Tus citas asignadas."
+          sesion.rol === "administrador"
+            ? "Todas las citas del establecimiento."
+            : "Tus citas asignadas."
         }
       >
         <Button onClick={() => setFormulario({ cita: null })}>

@@ -14,7 +14,8 @@ function Evento({ arg }: { arg: EventContentArg }) {
   return (
     <div className="overflow-hidden text-xs leading-tight">
       <p className="truncate">
-        <span className="tabular-nums">{arg.timeText}</span> {cita.paciente?.nombre} {cita.paciente?.apellido}
+        <span className="tabular-nums">{arg.timeText}</span> {cita.paciente?.nombre}{" "}
+        {cita.paciente?.apellido}
       </p>
       <p className="truncate font-normal opacity-80">{cita.servicio?.nombre}</p>
       {detallado ? (
@@ -40,7 +41,11 @@ export default function CalendarioCitas({
       plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
       locale={esLocale}
       initialView="dayGridMonth"
-      headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" }}
+      headerToolbar={{
+        left: "prev,next today",
+        center: "title",
+        right: "dayGridMonth,timeGridWeek,timeGridDay",
+      }}
       height="auto"
       navLinks
       nowIndicator
@@ -54,7 +59,9 @@ export default function CalendarioCitas({
       events={citas.map((c) => ({
         id: c.id,
         start: `${c.fecha}T${c.hora}`,
-        classNames: [`evento-${c.estado}`],
+        classNames: [
+          `evento-${c.estado === "agendado" ? "pendiente" : c.estado === "modificado" ? "atendida" : "cancelada"}`,
+        ],
         extendedProps: { cita: c },
       }))}
       eventContent={(arg) => <Evento arg={arg} />}

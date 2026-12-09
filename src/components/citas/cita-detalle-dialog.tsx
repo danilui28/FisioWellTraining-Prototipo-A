@@ -11,7 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCambiarEstado } from "@/hooks/use-citas";
 import { useSesion } from "@/hooks/use-sesion";
 import { ESTADOS, type Estado } from "@/lib/citas-reglas";
@@ -33,7 +39,9 @@ export function CitaDetalleDialog({
           <DialogTitle>Detalle de la cita</DialogTitle>
           <DialogDescription>Información completa de la cita seleccionada.</DialogDescription>
         </DialogHeader>
-        {cita ? <Contenido key={cita.id} cita={cita} onCerrar={onCerrar} onEditar={onEditar} /> : null}
+        {cita ? (
+          <Contenido key={cita.id} cita={cita} onCerrar={onCerrar} onEditar={onEditar} />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
@@ -66,7 +74,9 @@ function Contenido({
       <dl className="divide-y">
         <Dato etiqueta="Paciente">
           {cita.paciente?.nombre} {cita.paciente?.apellido}
-          <span className="block text-xs font-normal text-muted-foreground">Cédula {cita.paciente?.cedula}</span>
+          <span className="block text-xs font-normal text-muted-foreground">
+            Cédula {cita.paciente?.cedula}
+          </span>
         </Dato>
         <Dato etiqueta="Fecha">
           <span className="capitalize">{fechaLarga(cita.fecha)}</span>
@@ -80,7 +90,9 @@ function Contenido({
           <EstadoBadge estado={estado} />
         </Dato>
         <Dato etiqueta="Observaciones">
-          <span className="whitespace-pre-wrap font-normal">{cita.observaciones || "Sin observaciones"}</span>
+          <span className="whitespace-pre-wrap font-normal">
+            {cita.observaciones || "Sin observaciones"}
+          </span>
         </Dato>
       </dl>
       <DialogFooter className="items-center gap-2 sm:justify-between">
@@ -88,7 +100,10 @@ function Contenido({
           value={estado}
           disabled={cambiarEstado.isPending}
           onValueChange={(v) =>
-            cambiarEstado.mutate({ id: cita.id, estado: v as Estado }, { onSuccess: () => setEstado(v) })
+            cambiarEstado.mutate(
+              { id: cita.id, estado: v as Estado },
+              { onSuccess: () => setEstado(v) },
+            )
           }
         >
           <SelectTrigger className="w-44" aria-label="Cambiar estado">

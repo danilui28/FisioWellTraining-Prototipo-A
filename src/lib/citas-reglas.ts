@@ -1,10 +1,21 @@
-export type Estado = "pendiente" | "atendida" | "cancelada";
+export type Estado = "agendado" | "cancelado" | "modificado";
 
 export const ESTADOS: { valor: Estado; etiqueta: string }[] = [
-  { valor: "pendiente", etiqueta: "Pendiente" },
-  { valor: "atendida", etiqueta: "Atendida" },
-  { valor: "cancelada", etiqueta: "Cancelada" },
+  { valor: "agendado", etiqueta: "Agendado" },
+  { valor: "cancelado", etiqueta: "Cancelado" },
+  { valor: "modificado", etiqueta: "Modificado" },
 ];
+
+export const PRODUCTOS_CITA = [
+  "Masajes",
+  "Tratamientos por lesión preventivos",
+  "Entrenamientos funcionales",
+] as const;
+
+export function productoCita(nombre: string): (typeof PRODUCTOS_CITA)[number] | undefined {
+  const normalizado = nombre.trim().toLocaleLowerCase("es");
+  return PRODUCTOS_CITA.find((producto) => producto.toLocaleLowerCase("es") === normalizado);
+}
 
 export function etiquetaEstado(estado: string): string {
   return ESTADOS.find((e) => e.valor === estado)?.etiqueta ?? estado;
@@ -41,13 +52,19 @@ const hhmm = (hora: string) => hora.slice(0, 5);
 /** Un trabajador no puede tener dos citas activas en la misma fecha y hora. */
 export function hayConflicto(
   existentes: CitaHorario[],
-  nueva: { id?: string | undefined; personal_id: string; fecha: string; hora: string; estado?: string | undefined },
+  nueva: {
+    id?: string | undefined;
+    personal_id: string;
+    fecha: string;
+    hora: string;
+    estado?: string | undefined;
+  },
 ): boolean {
-  if (nueva.estado === "cancelada") return false;
+  if (nueva.estado === "cancelado") return false;
   return existentes.some(
     (c) =>
       c.id !== nueva.id &&
-      c.estado !== "cancelada" &&
+      c.estado !== "cancelado" &&
       c.personal_id === nueva.personal_id &&
       c.fecha === nueva.fecha &&
       hhmm(c.hora) === hhmm(nueva.hora),
