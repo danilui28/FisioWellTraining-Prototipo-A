@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { usuarioDesdeNombre } from "@/lib/usuario-personal";
 import {
   actualizarCuenta,
   cambiarEstadoCuenta,
@@ -25,6 +26,7 @@ const cuentaSchema = z.object({
   usuario,
   password,
 });
+const trabajadorSchema = cuentaSchema.omit({ usuario: true });
 
 type Contexto = {
   userId: string;
@@ -63,10 +65,28 @@ export const iniciarSesionConUsuario = createServerFn({ method: "POST" })
 
 export const crearTrabajador = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: unknown) => cuentaSchema.parse(d))
+  .validator((d: unknown) => trabajadorSchema.parse(d))
   .handler(async ({ data, context }) => {
-    await exigirAdministrador(context);
-    return crearCuenta(data, "personal");
+    try {
+      await exigirAdministrador(context);
+      const usuario = usuarioDesdeNombre(data.nombre, data.apellido);
+      if (usuario.length < 3) {
+        return { ok: false as const, error: "El nombre y apellido no generan un usuario válido." };
+      }
+      if (usuario.length > 30) {
+        return { ok: false as const, error: "El usuario generado supera los 30 caracteres." };
+      }
+      return await crearCuenta({ ...data, usuario }, "personal");
+    } catch (error) {
+      console.error("[Personal] Error al crear trabajador:", error);
+      return {
+        ok: false as const,
+        error:
+          error instanceof Error && error.message
+            ? error.message
+            : "No se pudo crear la cuenta. Revisa la configuración de Supabase.",
+      };
+    }
   });
 
 export const actualizarTrabajador = createServerFn({ method: "POST" })

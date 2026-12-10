@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/calendario")({
 
 function Calendario() {
   const sesion = useSesion();
+  const esAdmin = sesion.rol === "administrador";
   const [rango, setRango] = useState<{ desde: string; hasta: string } | null>(null);
   const [detalle, setDetalle] = useState<CitaDetallada | null>(null);
   const [formulario, setFormulario] = useState<{ cita: CitaDetallada | null } | null>(null);
@@ -48,7 +49,7 @@ function Calendario() {
         </Button>
       </EncabezadoPagina>
 
-      <Tarjeta className="p-5">
+      <Tarjeta className="min-w-0 p-3 sm:p-5">
         <div className="mb-4 flex flex-wrap gap-2">
           {ESTADOS.map((e) => (
             <EstadoBadge key={e.valor} estado={e.valor} />
@@ -68,10 +69,14 @@ function Calendario() {
       <CitaDetalleDialog
         cita={detalle}
         onCerrar={() => setDetalle(null)}
-        onEditar={(c) => {
-          setDetalle(null);
-          setFormulario({ cita: c });
-        }}
+        onEditar={
+          esAdmin
+            ? (c) => {
+                setDetalle(null);
+                setFormulario({ cita: c });
+              }
+            : undefined
+        }
       />
       <CitaFormDialog
         abierto={formulario !== null}

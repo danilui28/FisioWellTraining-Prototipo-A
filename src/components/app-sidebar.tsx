@@ -6,7 +6,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
-  Stethoscope,
   UserCog,
   Users,
 } from "lucide-react";
@@ -30,7 +29,6 @@ const opciones = [
   { titulo: "Pacientes", url: "/pacientes", icono: Users, soloAdmin: false },
   { titulo: "Citas", url: "/citas", icono: ClipboardList, soloAdmin: false },
   { titulo: "Calendario", url: "/calendario", icono: CalendarDays, soloAdmin: false },
-  { titulo: "Servicios", url: "/servicios", icono: Stethoscope, soloAdmin: false },
   { titulo: "Personal", url: "/personal", icono: UserCog, soloAdmin: true },
 ] as const;
 

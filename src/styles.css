@@ -235,3 +235,27 @@
   --fc-event-border-color: var(--cancelada);
   --fc-event-text-color: var(--cancelada-ink);
 }
+
+@media (max-width: 640px) {
+  .fc .fc-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .fc .fc-toolbar-chunk {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+
+  .fc .fc-button {
+    padding: 0.3em 0.45em;
+    font-size: 0.75rem;
+  }
+}

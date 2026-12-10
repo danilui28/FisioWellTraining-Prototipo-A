@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Activity, CalendarCheck, Loader2, ShieldCheck, Users } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -9,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { crearAdministradorInicial, iniciarSesionConUsuario } from "@/lib/cuentas.functions";
+import { crearAdministradorInicial } from "@/lib/cuentas.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -107,26 +106,17 @@ function traducirIngreso(mensaje: string): string {
 
 function FormularioIngreso() {
   const navigate = useNavigate();
-  const ingresarConUsuario = useServerFn(iniciarSesionConUsuario);
-  const [identificador, setIdentificador] = useState("");
+  const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const ingreso = useMutation({
     mutationFn: async () => {
-      const id = identificador.trim();
-      if (id.includes("@")) {
-        const { error: e } = await supabase.auth.signInWithPassword({ email: id, password });
-        if (e) throw new Error(traducirIngreso(e.message));
-        return;
-      }
-      const r = await ingresarConUsuario({ data: { usuario: id, password } });
-      if (!r.ok) throw new Error(r.error);
-      const { error: e } = await supabase.auth.setSession({
-        access_token: r.access_token,
-        refresh_token: r.refresh_token,
+      const { error: e } = await supabase.auth.signInWithPassword({
+        email: correo.trim().toLowerCase(),
+        password,
       });
-      if (e) throw new Error("No se pudo iniciar sesión. Inténtalo de nuevo.");
+      if (e) throw new Error(traducirIngreso(e.message));
     },
     onSuccess: () => void navigate({ to: "/dashboard", replace: true }),
     onError: (e) => setError(e.message),
@@ -135,8 +125,12 @@ function FormularioIngreso() {
   function enviar(ev: FormEvent) {
     ev.preventDefault();
     setError(null);
-    if (!identificador.trim() || !password) {
-      setError("Ingresa tu correo o usuario y tu contraseña.");
+    if (!correo.trim() || !password) {
+      setError("Ingresa tu correo electrónico y tu contraseña.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      setError("Ingresa un correo electrónico válido.");
       return;
     }
     ingreso.mutate();
@@ -151,12 +145,13 @@ function FormularioIngreso() {
         </p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="identificador">Correo electrónico o usuario</Label>
+        <Label htmlFor="correo-ingreso">Correo electrónico</Label>
         <Input
-          id="identificador"
-          autoComplete="username"
-          value={identificador}
-          onChange={(e) => setIdentificador(e.target.value)}
+          id="correo-ingreso"
+          type="email"
+          autoComplete="email"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
         />
       </div>
       <div className="space-y-2">
@@ -252,7 +247,7 @@ function FormularioAdminInicial() {
           una vez.
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="a-nombre">Nombre</Label>
           <Input id="a-nombre" {...campo("nombre")} />

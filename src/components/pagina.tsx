@@ -13,12 +13,18 @@ export function EncabezadoPagina({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-col items-stretch justify-between gap-3 sm:mb-6 sm:flex-row sm:items-end sm:gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {titulo}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">{descripcion}</p>
       </div>
-      {children ? <div className="flex shrink-0 flex-wrap gap-2">{children}</div> : null}
+      {children ? (
+        <div className="flex w-full shrink-0 flex-wrap gap-2 [&>button]:w-full sm:w-auto sm:justify-end sm:[&>button]:w-auto">
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }

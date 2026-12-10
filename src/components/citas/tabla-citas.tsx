@@ -40,7 +40,7 @@ export function TablaCitas({
   const columnas = conAcciones ? 7 : 6;
 
   return (
-    <Table>
+    <Table className="min-w-[760px]">
       <TableHeader>
         <TableRow>
           <TableHead>Paciente</TableHead>

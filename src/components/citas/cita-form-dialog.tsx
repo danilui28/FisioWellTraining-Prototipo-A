@@ -44,6 +44,7 @@ import {
 import {
   codigoError,
   horaCorta,
+  hoyISO,
   mensajeError,
   pacientesQuery,
   perfilesQuery,
@@ -235,7 +236,7 @@ function Formulario({
         </Popover>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="c-fecha">Fecha</Label>
           <Input
@@ -257,7 +258,7 @@ function Formulario({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="c-servicio">Producto</Label>
           <Select value={f.servicio_id} onValueChange={(v) => cambiar("servicio_id", v)}>
@@ -276,18 +277,18 @@ function Formulario({
         </div>
         <div className="space-y-2">
           <Label htmlFor="c-estado">Estado</Label>
-          <Select value={f.estado} onValueChange={(v) => cambiar("estado", v)} disabled={!cita}>
-            <SelectTrigger id="c-estado" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ESTADOS.map((e) => (
-                <SelectItem key={e.valor} value={e.valor}>
-                  {e.etiqueta}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <select
+            id="c-estado"
+            value={f.estado}
+            onChange={(e) => cambiar("estado", e.target.value)}
+            className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
+          >
+            {ESTADOS.map((e) => (
+              <option key={e.valor} value={e.valor}>
+                {e.etiqueta}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

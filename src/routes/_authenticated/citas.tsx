@@ -102,8 +102,8 @@ function Citas() {
       </EncabezadoPagina>
 
       <Tarjeta>
-        <div className="flex flex-wrap items-center gap-3 border-b p-4">
-          <div className="relative min-w-52 flex-1">
+        <div className="grid grid-cols-2 items-center gap-3 border-b p-3 sm:flex sm:flex-wrap sm:p-4">
+          <div className="relative col-span-2 min-w-0 sm:min-w-52 sm:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Buscar por paciente"
@@ -116,12 +116,12 @@ function Citas() {
           <Input
             type="date"
             aria-label="Filtrar por fecha"
-            className="w-40"
+            className="w-full sm:w-40"
             value={filtros.fecha ?? ""}
             onChange={(e) => filtrar("fecha", e.target.value)}
           />
           <Select value={filtros.estado ?? TODOS} onValueChange={(v) => filtrar("estado", v)}>
-            <SelectTrigger className="w-40" aria-label="Filtrar por estado">
+            <SelectTrigger className="w-full sm:w-40" aria-label="Filtrar por estado">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -134,7 +134,7 @@ function Citas() {
             </SelectContent>
           </Select>
           <Select value={filtros.servicio ?? TODOS} onValueChange={(v) => filtrar("servicio", v)}>
-            <SelectTrigger className="w-48" aria-label="Filtrar por servicio">
+            <SelectTrigger className="w-full sm:w-48" aria-label="Filtrar por servicio">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -148,7 +148,7 @@ function Citas() {
           </Select>
           {esAdmin ? (
             <Select value={filtros.personal ?? TODOS} onValueChange={(v) => filtrar("personal", v)}>
-              <SelectTrigger className="w-48" aria-label="Filtrar por trabajador">
+              <SelectTrigger className="w-full sm:w-48" aria-label="Filtrar por trabajador">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -164,6 +164,7 @@ function Citas() {
           {hayFiltros ? (
             <Button
               variant="ghost"
+              className="col-span-2 sm:col-span-1"
               onClick={() => void navigate({ to: ".", replace: true, search: {} })}
             >
               <X /> Limpiar
@@ -177,7 +178,7 @@ function Citas() {
             hayFiltros ? "Ninguna cita coincide con los filtros." : "Aún no hay citas registradas."
           }
           onVer={setDetalle}
-          onEditar={(c) => setFormulario({ cita: c })}
+          onEditar={esAdmin ? (c) => setFormulario({ cita: c }) : undefined}
         />
       </Tarjeta>
 
@@ -189,10 +190,14 @@ function Citas() {
       <CitaDetalleDialog
         cita={detalle}
         onCerrar={() => setDetalle(null)}
-        onEditar={(c) => {
-          setDetalle(null);
-          setFormulario({ cita: c });
-        }}
+        onEditar={
+          esAdmin
+            ? (c) => {
+                setDetalle(null);
+                setFormulario({ cita: c });
+              }
+            : undefined
+        }
       />
     </>
   );
